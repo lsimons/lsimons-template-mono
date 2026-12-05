@@ -75,21 +75,21 @@ lockfile = true
 # [settings] above may also hide a younger version from `mise ls-remote`.
 [tools]
 node = "26.13.1"
-pnpm = "12.21.0"
+pnpm = "12.24.0"
 python = "3.15.2"
-rust = "1.100.0"
+rust = "1.100.1"
 go = "1.27.4"
-uv = "0.13.8"
+uv = "0.13.10"
 golangci-lint = "2.15.0"
 gofumpt = "0.12.0"
 # Docs site (packages/lsimons-template-doc): Astro Starlight builds with bun,
 # Quarto renders the slide decks.
-bun = "1.4.4"
+bun = "1.4.5"
 "aqua:quarto-dev/quarto-cli" = "1.11.9"
 # Used by `mise run audit`; must match `version:` on the workflow's
 # zizmor step. Renovate bumps both in the same PR (see the comment on
 # that step).
-zizmor = "1.32.0"
+zizmor = "1.33.1"
 # Used by `mise run gha:lint`. actionlint shells out to shellcheck for
 # the `run:` blocks in workflows, and silently skips that half if
 # shellcheck is missing, so it is pinned here too rather than left to
@@ -126,7 +126,7 @@ osv-scanner = { version = "2.7.1", slsa_signer_identity = "https://github.com/sl
 # `sources` (every crate must come from crates.io — a git or path
 # dependency has no registry provenance) and yanked-crate detection.
 # See deny.toml for why `licenses` and `bans` are deliberately off.
-"aqua:EmbarkStudios/cargo-deny" = "0.20.2"
+"aqua:EmbarkStudios/cargo-deny" = "0.22.2"
 # Used by `mise run go:vulncheck`. Also not redundant with osv-scanner:
 # osv reads go.mod, so it sees module dependencies but never the Go
 # *toolchain*, and a Go stdlib CVE is invisible to it. govulncheck also
