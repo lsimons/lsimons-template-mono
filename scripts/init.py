@@ -20,9 +20,11 @@ Usage:
 """
 
 import argparse
+import contextlib
 import re
 import subprocess
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 PLACEHOLDER = "template"
@@ -84,21 +86,18 @@ BARE_PATTERN = re.compile(r"\b" + re.escape(PLACEHOLDER) + r"\b")
 def detect_name() -> str:
     """Derive a sensible project name from git remote or cwd."""
     name = ""
-    try:
+    # git missing, not a repo, or no `origin` remote: fall back to the cwd name.
+    with contextlib.suppress(subprocess.CalledProcessError, OSError):
         url = subprocess.check_output(
             ["git", "remote", "get-url", "origin"],
             stderr=subprocess.DEVNULL,
             text=True,
         ).strip()
         name = url.rstrip("/").rsplit("/", 1)[-1]
-        if name.endswith(".git"):
-            name = name[:-4]
-    except Exception:
-        pass
+        name = name.removesuffix(".git")
     if not name:
         name = Path.cwd().name
-    if name.startswith("lsimons-"):
-        name = name[len("lsimons-") :]
+    name = name.removeprefix("lsimons-")
     for suffix in ("-mono", "-py", "-ts", "-go", "-rs"):
         if name.endswith(suffix):
             name = name[: -len(suffix)]
@@ -106,7 +105,7 @@ def detect_name() -> str:
     return name
 
 
-def walk_files(root: Path):
+def walk_files(root: Path) -> Iterator[Path]:
     for path in root.rglob("*"):
         if any(part in IGNORE_DIRS for part in path.parts):
             continue
@@ -117,8 +116,8 @@ def walk_files(root: Path):
         yield path
 
 
-def walk_dirs(root: Path):
-    matches = []
+def walk_dirs(root: Path) -> list[Path]:
+    matches: list[Path] = []
     for path in root.rglob("*"):
         if any(part in IGNORE_DIRS for part in path.parts):
             continue
@@ -169,6 +168,26 @@ def already_initialized(root: Path) -> bool:
     return True
 
 
+def apply_renames(root: Path, new_name: str, *, dry_run: bool) -> None:
+    for path in walk_files(root):
+        if path.name == "init.py" and "scripts" in path.parts:
+            continue
+        original = path.read_text(errors="ignore")
+        updated = substitute_text(original, path.suffix, new_name)
+        if updated != original:
+            print(f"  update: {path.relative_to(root)}")
+            if not dry_run:
+                path.write_text(updated)
+
+    for path in walk_dirs(root):
+        new_path = path.parent / substitute_dirname(path.name, new_name)
+        if new_path == path:
+            continue
+        print(f"  rename: {path.relative_to(root)} -> {new_path.relative_to(root)}")
+        if not dry_run:
+            path.rename(new_path)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--name", help="Project name (default: auto-detected)")
@@ -198,23 +217,7 @@ def main() -> int:
     if args.dry_run:
         print("(dry-run; no changes will be written)")
 
-    for path in walk_files(root):
-        if path.name == "init.py" and "scripts" in path.parts:
-            continue
-        original = path.read_text(errors="ignore")
-        updated = substitute_text(original, path.suffix, new_name)
-        if updated != original:
-            print(f"  update: {path.relative_to(root)}")
-            if not args.dry_run:
-                path.write_text(updated)
-
-    for path in walk_dirs(root):
-        new_path = path.parent / substitute_dirname(path.name, new_name)
-        if new_path == path:
-            continue
-        print(f"  rename: {path.relative_to(root)} -> {new_path.relative_to(root)}")
-        if not args.dry_run:
-            path.rename(new_path)
+    apply_renames(root, new_name, dry_run=args.dry_run)
 
     if args.dry_run:
         print("\nDry-run complete. Re-run without --dry-run to apply.")

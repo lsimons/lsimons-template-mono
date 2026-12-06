@@ -27,7 +27,29 @@ target-version = "py315"
 extend-exclude = ["packages/*-ts", "packages/*-go", "packages/*-rs", "packages/*-doc"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "W", "UP", "B", "SIM"]
+# E/W pycodestyle, F pyflakes, I isort, N pep8-naming, UP pyupgrade,
+# B bugbear, C4 comprehensions, SIM simplify, PTH pathlib,
+# RUF ruff-specific, ANN annotations, PGH pygrep-hooks (coded
+# type-ignore/noqa), BLE blind except, ERA commented-out code,
+# C90 mccabe complexity (default max 10), PT pytest style, RET return
+# statements, PIE misc cleanups, DTZ naive datetimes, A builtin
+# shadowing, PERF perflint, FURB refurb, ARG unused arguments,
+# S bandit security.
+#
+# PTH is the opinionated one: PTH123 bans the builtin `open()` in favour
+# of `Path.open()`. That is a whole-project constraint — drop "PTH" from
+# this list rather than sprinkle `# noqa: PTH123`.
+select = ["E", "F", "I", "W", "N", "UP", "B", "C4", "SIM", "PTH", "RUF",
+          "ANN", "PGH", "BLE", "ERA", "C90", "PT", "RET", "PIE", "DTZ", "A",
+          "PERF", "FURB", "ARG", "S"]
+# S603/S607 flag every subprocess call / bare executable name; pure noise
+# for CLI tools.
+ignore = ["S603", "S607"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests: assert is the point (S101), fixtures/mocks have unused args (ARG),
+# and Any is fine in test helpers (ANN401).
+"packages/*-py/tests/**" = ["S101", "ARG", "ANN401"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["lsimons_template"]
