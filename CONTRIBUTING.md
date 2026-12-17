@@ -30,8 +30,10 @@ mise run vuln     # scan every lockfile for known vulnerabilities
 `ci` is deliberately offline; `audit` and `vuln` both need network, which
 is why they are separate. CI runs all three.
 
-`mise.lock` pins a checksum for every tool on all 11 platforms, so
-`mise install` verifies what it downloads whatever you develop on. The
+`mise.lock` pins a checksum for every tool on each platform listed in
+`lockfile_platforms` in `.mise.toml`, so `mise install` verifies what it
+downloads on Linux, Apple Silicon macOS and Windows. Intel macOS is not
+supported (cargo-deny no longer ships a binary for it). The
 two exceptions are `rust` and `govulncheck`, which are verified by rustup
 and by the Go checksum database respectively rather than by mise. If an
 install does add or change `mise.lock` entries, commit them.
