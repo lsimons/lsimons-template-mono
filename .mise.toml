@@ -93,18 +93,18 @@ lockfile_platforms = [
 # `pyproject.toml` exclude-newer). mise's own `minimum_release_age` in
 # [settings] above may also hide a younger version from `mise ls-remote`.
 [tools]
-node = "26.15.0"
-pnpm = "12.29.0"
+node = "26.15.1"
+pnpm = "12.30.1"
 python = "3.15.3"
 rust = "1.100.1"
 go = "1.27.5"
-uv = "0.13.15"
+uv = "0.14.0"
 golangci-lint = "2.16.0"
 gofumpt = "0.12.0"
 # Docs site (packages/lsimons-template-doc): Astro Starlight builds with bun,
 # Quarto renders the slide decks.
-bun = "1.4.5"
-"aqua:quarto-dev/quarto-cli" = "1.11.9"
+bun = "1.5.0"
+"aqua:quarto-dev/quarto-cli" = "1.11.10"
 # Used by `mise run audit`; must match `version:` on the workflow's
 # zizmor step. Renovate bumps both in the same PR (see the comment on
 # that step).
@@ -139,7 +139,7 @@ shellcheck = "0.12.0"
 # Renovate bumps `version` in this inline table like any other pin. It
 # does not know about the signer identity: if its PR fails at `mise lock`,
 # update the identity as described above.
-osv-scanner = { version = "2.7.1", slsa_signer_identity = "https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@refs/tags/v2.1.0", slsa_signer_issuer = "https://token.actions.githubusercontent.com" }
+osv-scanner = { version = "2.8.1", slsa_signer_identity = "https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@refs/tags/v2.1.0", slsa_signer_issuer = "https://token.actions.githubusercontent.com" }
 # Used by `mise run rs:deny`. osv-scanner already covers Cargo.lock
 # advisories, so this is here for the two checks it does *not* do:
 # `sources` (every crate must come from crates.io — a git or path
